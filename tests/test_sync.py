@@ -3,6 +3,10 @@ import sqlite3
 from pathlib import Path
 
 from linggong_mvp.sync import sync_codebase
+from linggong_mvp.storage import KnowledgeStore
+
+
+FIXTURE_ROOT = Path(__file__).parent / "fixtures" / "sample_project"
 
 
 def write_empty_project_config(project_root: Path) -> None:
@@ -52,6 +56,28 @@ def test_sync_codebase_succeeds_for_empty_project_and_creates_database(tmp_path:
     assert isinstance(result["duration_ms"], int)
     assert (tmp_path / ".linggongMVP" / "knowledge.db").exists()
     json.dumps(result)
+
+
+def test_sync_codebase_parses_python_files_and_persists_inherits_edges() -> None:
+    result = sync_codebase(FIXTURE_ROOT)
+
+    assert result["ok"] is True
+    assert result["stats"]["files_scanned"] == 2
+    assert result["stats"]["nodes_count"] > 0
+    assert result["stats"]["edges_count"] > 0
+    assert result["stats"]["errors_count"] == 0
+
+    store = KnowledgeStore(FIXTURE_ROOT / ".linggongMVP" / "knowledge.db")
+    user_create = store.get_node("src/backend/models.py::model::UserCreate")
+    assert user_create["type"] == "model"
+
+    relations = store.get_relations("src/backend/models.py::class::UserService")
+    inherits_targets = [
+        relation["target"]["id"]
+        for relation in relations["outgoing"]
+        if relation["relation_type"] == "inherits"
+    ]
+    assert inherits_targets == ["src/backend/models.py::class::AuditBase"]
 
 
 def test_sync_codebase_returns_sync_failed_without_creating_database_for_missing_config(

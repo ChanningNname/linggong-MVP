@@ -1,0 +1,79 @@
+from pathlib import Path
+
+from linggong_mvp.sync import sync_codebase
+from linggong_mvp.tools import get_entity_detail_tool, search_code_tool
+
+
+FIXTURE_ROOT = Path(__file__).parent / "fixtures" / "sample_project"
+
+
+def test_search_code_returns_python_model_after_sync() -> None:
+    sync_result = sync_codebase(FIXTURE_ROOT)
+    assert sync_result["ok"] is True
+
+    result = search_code_tool({"name": "UserCreate"}, FIXTURE_ROOT)
+
+    assert result["ok"] is True
+    assert any(
+        item["id"] == "src/backend/models.py::model::UserCreate"
+        and item["type"] == "model"
+        for item in result["items"]
+    )
+
+
+def test_get_entity_detail_returns_model_fields_after_sync() -> None:
+    sync_result = sync_codebase(FIXTURE_ROOT)
+    assert sync_result["ok"] is True
+
+    result = get_entity_detail_tool(
+        {"entity_id": "src/backend/models.py::model::UserCreate"},
+        FIXTURE_ROOT,
+    )
+
+    assert result["ok"] is True
+    assert result["entity"]["name"] == "UserCreate"
+    assert result["fields"] == [
+        {
+            "id": "src/backend/models.py::field::UserCreate.name",
+            "name": "name",
+            "type_hint": "str",
+            "required": True,
+            "default": None,
+        },
+        {
+            "id": "src/backend/models.py::field::UserCreate.age",
+            "name": "age",
+            "type_hint": "int | None",
+            "required": False,
+            "default": "None",
+        },
+    ]
+    assert result["relations"]["outgoing"]
+
+
+def test_get_entity_detail_can_omit_relations_after_sync() -> None:
+    sync_result = sync_codebase(FIXTURE_ROOT)
+    assert sync_result["ok"] is True
+
+    result = get_entity_detail_tool(
+        {
+            "entity_id": "src/backend/models.py::model::UserCreate",
+            "include_relations": False,
+        },
+        FIXTURE_ROOT,
+    )
+
+    assert result["ok"] is True
+    assert result["relations"] == {"outgoing": [], "incoming": []}
+
+
+def test_search_code_validates_type_argument() -> None:
+    result = search_code_tool({"type": "not_a_type"}, FIXTURE_ROOT)
+
+    assert result == {
+        "ok": False,
+        "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "type must be one of the supported node types.",
+        },
+    }
