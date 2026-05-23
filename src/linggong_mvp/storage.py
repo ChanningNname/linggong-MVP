@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -87,7 +87,7 @@ class KnowledgeStore:
             and edge.source_id in node_ids
             and edge.target_id in node_ids
         ]
-        synced_at = datetime.now(UTC).isoformat()
+        synced_at = datetime.now(timezone.utc).isoformat()
 
         with self._connect() as connection:
             with connection:
