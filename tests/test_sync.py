@@ -93,6 +93,15 @@ def test_sync_codebase_parses_typescript_files() -> None:
 
     store = KnowledgeStore(FIXTURE_ROOT / ".linggongMVP" / "knowledge.db")
     assert store.get_node("src/frontend/types.ts::interface::UserDTO")["type"] == "interface"
+    user_relations = store.get_relations("src/frontend/types.ts::interface::UserDTO")
+    interface_inherits_targets = [
+        relation["target"]["id"]
+        for relation in user_relations["outgoing"]
+        if relation["relation_type"] == "inherits"
+    ]
+    assert interface_inherits_targets == [
+        "src/frontend/types.ts::interface::EntityBase"
+    ]
     assert (
         store.get_node("src/frontend/UserCard.tsx::component::UserCard")["type"]
         == "component"

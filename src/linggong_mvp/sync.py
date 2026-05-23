@@ -13,6 +13,9 @@ from linggong_mvp.parser.typescript_parser import TypeScriptParser
 from linggong_mvp.storage import KnowledgeStore
 
 
+INHERITABLE_NODE_TYPES = {"class", "model", "interface"}
+
+
 def sync_codebase(project_root: Path) -> dict[str, Any]:
     started = time.perf_counter()
     try:
@@ -79,7 +82,7 @@ def sync_codebase(project_root: Path) -> dict[str, Any]:
 def _build_inherits_edges(nodes: list[CodeNode]) -> list[CodeEdge]:
     candidates: dict[str, dict[str, CodeNode]] = {}
     for node in nodes:
-        if node.type not in {"class", "model"}:
+        if node.type not in INHERITABLE_NODE_TYPES:
             continue
         candidates.setdefault(node.name, {})[node.id] = node
         if node.qualified_name:
@@ -88,7 +91,7 @@ def _build_inherits_edges(nodes: list[CodeNode]) -> list[CodeEdge]:
     edges: list[CodeEdge] = []
     existing = {(edge.source_id, edge.target_id, edge.relation_type) for edge in edges}
     for node in nodes:
-        if node.type not in {"class", "model"}:
+        if node.type not in INHERITABLE_NODE_TYPES:
             continue
         for base in node.metadata.get("bases", []):
             base_name = str(base).split(".")[-1]
