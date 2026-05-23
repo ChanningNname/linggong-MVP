@@ -2,6 +2,8 @@ import json
 import sqlite3
 from pathlib import Path
 
+import linggong_mvp.sync as sync_module
+from linggong_mvp.models import CodeEdge, CodeNode, ParseResult
 from linggong_mvp.sync import sync_codebase
 from linggong_mvp.storage import KnowledgeStore
 
@@ -78,6 +80,42 @@ def test_sync_codebase_parses_python_files_and_persists_inherits_edges() -> None
         if relation["relation_type"] == "inherits"
     ]
     assert inherits_targets == ["src/backend/models.py::class::AuditBase"]
+
+
+def test_sync_codebase_reports_persisted_edge_count(tmp_path: Path, monkeypatch) -> None:
+    write_empty_project_config(tmp_path)
+    source_file = tmp_path / "src" / "sample.py"
+    source_file.write_text("", encoding="utf-8")
+    owner = CodeNode(
+        id="src/sample.py::class::Owner",
+        type="class",
+        name="Owner",
+        file_path="src/sample.py",
+        language="python",
+    )
+    valid_edge = CodeEdge(owner.id, owner.id, "inherits")
+    missing_target_edge = CodeEdge(
+        owner.id,
+        "src/sample.py::class::Missing",
+        "inherits",
+    )
+
+    class StubParser:
+        def parse_file(self, file_path, project_root):
+            return ParseResult(
+                nodes=[owner],
+                edges=[valid_edge, missing_target_edge],
+                errors=[],
+            )
+
+    monkeypatch.setattr(sync_module, "PythonParser", lambda: StubParser())
+    monkeypatch.setattr(sync_module, "_build_inherits_edges", lambda nodes: [])
+
+    result = sync_codebase(tmp_path)
+    store = KnowledgeStore(tmp_path / ".linggongMVP" / "knowledge.db")
+
+    assert result["stats"]["edges_count"] == 1
+    assert store.get_latest_sync_state()["edges_count"] == 1
 
 
 def test_sync_codebase_returns_sync_failed_without_creating_database_for_missing_config(

@@ -30,6 +30,7 @@ def sync_codebase(project_root: Path) -> dict[str, Any]:
             edges.extend(result.edges)
             errors.extend(result.errors)
         edges.extend(_build_inherits_edges(nodes))
+        edges = _filter_persistable_edges(nodes, edges)
         duration_ms = int((time.perf_counter() - started) * 1000)
         store = KnowledgeStore(config.db_path)
         store.replace_all(
@@ -95,3 +96,14 @@ def _build_inherits_edges(nodes: list[CodeNode]) -> list[CodeEdge]:
             existing.add(key)
             edges.append(CodeEdge(node.id, target.id, "inherits"))
     return edges
+
+
+def _filter_persistable_edges(nodes: list[CodeNode], edges: list[CodeEdge]) -> list[CodeEdge]:
+    node_ids = {node.id for node in nodes}
+    return [
+        edge
+        for edge in edges
+        if edge.relation_type in {"has_field", "inherits"}
+        and edge.source_id in node_ids
+        and edge.target_id in node_ids
+    ]
