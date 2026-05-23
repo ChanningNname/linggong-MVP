@@ -40,6 +40,17 @@ def test_sync_command_outputs_json_and_creates_database(tmp_path: Path) -> None:
     assert (tmp_path / ".linggongMVP" / "knowledge.db").exists()
 
 
+def test_help_lists_all_public_commands() -> None:
+    runner = CliRunner()
+
+    result = runner.invoke(main, ["--help"])
+
+    assert result.exit_code == 0
+    assert "init-project" in result.output
+    assert "serve" in result.output
+    assert "sync" in result.output
+
+
 def test_init_project_command_writes_templates_without_overwriting(
     tmp_path: Path,
 ) -> None:

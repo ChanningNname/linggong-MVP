@@ -41,7 +41,7 @@ def init_project_command(project_root: Path) -> None:
         raise click.exceptions.Exit(1)
 
 
-@main.command("serve", hidden=True)
+@main.command("serve")
 @click.option(
     "--project-root",
     required=False,
