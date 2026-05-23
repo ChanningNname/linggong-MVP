@@ -29,8 +29,10 @@ def search_code_tool(args: dict[str, Any], project_root: Path) -> dict[str, Any]
     limit = args.get("limit", 50)
     if limit is None:
         limit = 50
-    if not isinstance(limit, int):
+    if type(limit) is not int:
         return _error("INVALID_ARGUMENT", "limit must be an integer.")
+    if limit < 0 or limit > 200:
+        return _error("INVALID_ARGUMENT", "limit must be between 0 and 200.")
 
     store = KnowledgeStore(config.db_path)
     items = store.search_nodes(

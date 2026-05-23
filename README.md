@@ -3,7 +3,13 @@
 ## Install
 
 ```bash
-pip install -e ".[dev]"
+pip install -e .
+```
+
+## Initialize a target project
+
+```bash
+linggong-mvp init-project --project-root /path/to/project
 ```
 
 ## Sync code facts
@@ -12,6 +18,10 @@ pip install -e ".[dev]"
 linggong-mvp sync --project-root /path/to/project
 ```
 
+## Claude Code MCP
+
+Use `linggong-mvp serve --project-root /path/to/project` as the MCP server command.
+
 ## MVP Boundary
 
-Current implementation covers Phase 3: Python package skeleton, project configuration loading, SQLite storage, Python and TypeScript/TSX source parsing, full sync into the project knowledge database, and ordinary Python functions for searching and reading entity details. It does not implement MCP server registration, project initialization templates, hooks, interface alignment proof, call graphs, vector search, or global project management.
+This tool records code facts for Claude Code lookup. It does not prove interface alignment, build a call graph, run hooks, or manage multiple projects globally.

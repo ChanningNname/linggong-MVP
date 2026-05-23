@@ -1,0 +1,19 @@
+project:
+  root: "."
+parse:
+  include:
+    - "src/**/*.py"
+    - "src/**/*.ts"
+    - "src/**/*.tsx"
+  exclude:
+    - "**/.git/**"
+    - "**/.venv/**"
+    - "**/node_modules/**"
+    - "**/__pycache__/**"
+    - "**/dist/**"
+    - "**/build/**"
+    - "**/*.test.ts"
+    - "**/*.spec.ts"
+    - "**/test_*.py"
+storage:
+  db_path: ".linggongMVP/knowledge.db"

@@ -1,7 +1,12 @@
+import json
 from pathlib import Path
 
 from linggong_mvp.sync import sync_codebase
-from linggong_mvp.tools import get_entity_detail_tool, search_code_tool
+from linggong_mvp.tools import (
+    get_entity_detail_tool,
+    search_code_tool,
+    sync_codebase_tool,
+)
 
 
 FIXTURE_ROOT = Path(__file__).parent / "fixtures" / "sample_project"
@@ -96,3 +101,45 @@ def test_search_code_validates_type_argument() -> None:
             "message": "type must be one of the supported node types.",
         },
     }
+
+
+def test_search_code_validates_limit_range() -> None:
+    assert search_code_tool({"limit": 201}, FIXTURE_ROOT) == {
+        "ok": False,
+        "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "limit must be between 0 and 200.",
+        },
+    }
+
+
+def test_sync_codebase_tool_rejects_arguments() -> None:
+    result = sync_codebase_tool({"unexpected": True}, FIXTURE_ROOT)
+
+    assert result == {
+        "ok": False,
+        "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "sync_codebase does not accept arguments.",
+        },
+    }
+
+
+def test_tools_return_json_serializable_results_after_sync() -> None:
+    sync_result = sync_codebase_tool({}, FIXTURE_ROOT)
+    assert sync_result["ok"] is True
+
+    results = [
+        sync_result,
+        search_code_tool({"name": "UserDTO"}, FIXTURE_ROOT),
+        get_entity_detail_tool(
+            {
+                "entity_id": "src/frontend/types.ts::interface::UserDTO",
+                "include_relations": False,
+            },
+            FIXTURE_ROOT,
+        ),
+    ]
+
+    for result in results:
+        json.dumps(result, ensure_ascii=False)

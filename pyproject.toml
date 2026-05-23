@@ -25,3 +25,11 @@ linggong-mvp = "linggong_mvp.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+linggong_mvp = [
+  "templates/CLAUDE.md",
+  "templates/config.yaml",
+  "templates/rules/*.md",
+  "templates/prompts/*.md",
+]
