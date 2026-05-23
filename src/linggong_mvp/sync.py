@@ -9,6 +9,7 @@ from typing import Any
 from linggong_mvp.config import ConfigError, iter_source_files, load_project_config
 from linggong_mvp.models import CodeEdge, CodeNode, ParseError
 from linggong_mvp.parser.python_parser import PythonParser
+from linggong_mvp.parser.typescript_parser import TypeScriptParser
 from linggong_mvp.storage import KnowledgeStore
 
 
@@ -22,10 +23,15 @@ def sync_codebase(project_root: Path) -> dict[str, Any]:
         edges: list[CodeEdge] = []
         errors: list[ParseError] = []
         python_parser = PythonParser()
+        typescript_parser = TypeScriptParser()
         for source_file in source_files:
-            if source_file.suffix != ".py":
+            if source_file.suffix == ".py":
+                parser = python_parser
+            elif source_file.suffix in {".ts", ".tsx"}:
+                parser = typescript_parser
+            else:
                 continue
-            result = python_parser.parse_file(source_file, config.project_root)
+            result = parser.parse_file(source_file, config.project_root)
             nodes.extend(result.nodes)
             edges.extend(result.edges)
             errors.extend(result.errors)

@@ -21,6 +21,25 @@ def test_search_code_returns_python_model_after_sync() -> None:
     )
 
 
+def test_search_code_returns_typescript_interface_and_component_after_sync() -> None:
+    sync_result = sync_codebase(FIXTURE_ROOT)
+    assert sync_result["ok"] is True
+
+    user_result = search_code_tool({"name": "UserDTO"}, FIXTURE_ROOT)
+    card_result = search_code_tool({"name": "UserCard"}, FIXTURE_ROOT)
+
+    assert any(
+        item["id"] == "src/frontend/types.ts::interface::UserDTO"
+        and item["type"] == "interface"
+        for item in user_result["items"]
+    )
+    assert any(
+        item["id"] == "src/frontend/UserCard.tsx::component::UserCard"
+        and item["type"] == "component"
+        for item in card_result["items"]
+    )
+
+
 def test_get_entity_detail_returns_model_fields_after_sync() -> None:
     sync_result = sync_codebase(FIXTURE_ROOT)
     assert sync_result["ok"] is True

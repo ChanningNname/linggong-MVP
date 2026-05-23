@@ -64,7 +64,7 @@ def test_sync_codebase_parses_python_files_and_persists_inherits_edges() -> None
     result = sync_codebase(FIXTURE_ROOT)
 
     assert result["ok"] is True
-    assert result["stats"]["files_scanned"] == 2
+    assert result["stats"]["files_scanned"] >= 2
     assert result["stats"]["nodes_count"] > 0
     assert result["stats"]["edges_count"] > 0
     assert result["stats"]["errors_count"] == 0
@@ -80,6 +80,23 @@ def test_sync_codebase_parses_python_files_and_persists_inherits_edges() -> None
         if relation["relation_type"] == "inherits"
     ]
     assert inherits_targets == ["src/backend/models.py::class::AuditBase"]
+
+
+def test_sync_codebase_parses_typescript_files() -> None:
+    result = sync_codebase(FIXTURE_ROOT)
+
+    assert result["ok"] is True
+    assert result["stats"]["files_scanned"] == 5
+    assert result["stats"]["nodes_count"] > 12
+    assert result["stats"]["edges_count"] > 5
+    assert result["stats"]["errors_count"] == 0
+
+    store = KnowledgeStore(FIXTURE_ROOT / ".linggongMVP" / "knowledge.db")
+    assert store.get_node("src/frontend/types.ts::interface::UserDTO")["type"] == "interface"
+    assert (
+        store.get_node("src/frontend/UserCard.tsx::component::UserCard")["type"]
+        == "component"
+    )
 
 
 def test_sync_codebase_reports_persisted_edge_count(tmp_path: Path, monkeypatch) -> None:
