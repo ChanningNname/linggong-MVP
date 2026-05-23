@@ -113,6 +113,26 @@ def test_search_code_validates_limit_range() -> None:
     }
 
 
+def test_search_code_validates_optional_string_filters_after_sync() -> None:
+    sync_result = sync_codebase(FIXTURE_ROOT)
+    assert sync_result["ok"] is True
+
+    assert search_code_tool({"name": 123}, FIXTURE_ROOT) == {
+        "ok": False,
+        "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "name must be a string or null.",
+        },
+    }
+    assert search_code_tool({"file_path": ["src"]}, FIXTURE_ROOT) == {
+        "ok": False,
+        "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "file_path must be a string or null.",
+        },
+    }
+
+
 def test_sync_codebase_tool_rejects_arguments() -> None:
     result = sync_codebase_tool({"unexpected": True}, FIXTURE_ROOT)
 

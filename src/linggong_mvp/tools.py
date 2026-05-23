@@ -20,6 +20,12 @@ def search_code_tool(args: dict[str, Any], project_root: Path) -> dict[str, Any]
     if not config.db_path.exists():
         return _error("DATABASE_NOT_FOUND", "Run sync_codebase first.")
 
+    name = args.get("name")
+    if name is not None and not isinstance(name, str):
+        return _error("INVALID_ARGUMENT", "name must be a string or null.")
+    file_path = args.get("file_path")
+    if file_path is not None and not isinstance(file_path, str):
+        return _error("INVALID_ARGUMENT", "file_path must be a string or null.")
     node_type = args.get("type")
     if node_type is not None and node_type not in NODE_TYPES:
         return _error("INVALID_ARGUMENT", "type must be one of the supported node types.")
@@ -36,9 +42,9 @@ def search_code_tool(args: dict[str, Any], project_root: Path) -> dict[str, Any]
 
     store = KnowledgeStore(config.db_path)
     items = store.search_nodes(
-        name=args.get("name"),
+        name=name,
         type=node_type,
-        file_path=args.get("file_path"),
+        file_path=file_path,
         language=language,
         limit=limit,
     )
